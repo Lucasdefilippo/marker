@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Client {
+  id        Int        @id @unique @default(autoincrement())
+  name      String     @db.VarChar(35)
+  lastName  String     @db.VarChar(35)
+  phone     String     @unique
+  email     String     @unique @db.VarChar(50)
+  password  String     @db.VarChar(100)
+  schedule  Schedule[]
+  createdAt DateTime   @db.Timestamp()
+  updatedAt DateTime   @db.Timestamp()
+  business  Business?
+}
+
+model Schedule {
+  id         Int      @id @unique @default(autoincrement())
+  client     Client   @relation(fields: [clientId], references: [id])
+  clientId   Int
+  business   Business @relation(fields: [businessId], references: [id])
+  businessId Int      @unique
+  time       DateTime @db.Time()
+  createdAt  DateTime @db.Timestamp()
+  updatedAt  DateTime @db.Timestamp()
+}
+
+model Business {
+  id         Int       @id @unique @default(autoincrement())
+  client     Client    @relation(fields: [owner], references: [id])
+  owner      Int       @unique
+  name       String    @unique @db.VarChar(50)
+  logo       String    @db.VarChar(255)
+  tags       String[]
+  start      DateTime  @db.Time()
+  end        DateTime  @db.Time()
+  startBreak DateTime  @db.Time()
+  endBreak   DateTime  @db.Time()
+  createdAt  DateTime  @db.Timestamp()
+  updatedAt  DateTime  @db.Timestamp()
+  schedule   Schedule?
+}
