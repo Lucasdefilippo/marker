@@ -20,8 +20,8 @@ model Client {
   email     String     @unique @db.VarChar(50)
   password  String     @db.VarChar(100)
   schedule  Schedule[]
-  createdAt DateTime   @db.Timestamp()
-  updatedAt DateTime   @db.Timestamp()
+  createdAt DateTime   @default(now()) @db.Timestamp()
+  updatedAt DateTime   @updatedAt @db.Timestamp()
   business  Business?
 }
 
@@ -31,9 +31,11 @@ model Schedule {
   clientId   Int
   business   Business @relation(fields: [businessId], references: [id])
   businessId Int      @unique
+  service    Service  @relation(fields: [serviceId], references: [id])
+  serviceId  Int
   time       DateTime @db.Time()
-  createdAt  DateTime @db.Timestamp()
-  updatedAt  DateTime @db.Timestamp()
+  createdAt  DateTime @default(now()) @db.Timestamp()
+  updatedAt  DateTime @updatedAt @db.Timestamp()
 }
 
 model Business {
@@ -43,11 +45,22 @@ model Business {
   name       String    @unique @db.VarChar(50)
   logo       String    @db.VarChar(255)
   tags       String[]
+  service    Service[]
   start      DateTime  @db.Time()
   end        DateTime  @db.Time()
   startBreak DateTime  @db.Time()
   endBreak   DateTime  @db.Time()
-  createdAt  DateTime  @db.Timestamp()
-  updatedAt  DateTime  @db.Timestamp()
+  createdAt  DateTime  @default(now()) @db.Timestamp()
+  updatedAt  DateTime  @updatedAt @db.Timestamp()
   schedule   Schedule?
+}
+
+model Service {
+  id         Int        @id @unique @default(autoincrement())
+  name       String     @db.VarChar(50)
+  price      Float      @db.Real()
+  businessId Business   @relation(fields: [business], references: [id])
+  business   Int
+  time       DateTime   @db.Time()
+  schedule   Schedule[]
 }
